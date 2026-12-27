@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function NotFound() { return <section className="not-found"><div><span className="eyebrow">A little detour</span><h1>We could not find that page.</h1><p>The event or page may have moved. Return home or browse the current Katha programs.</p><div><Link className="btn btn-primary" href="/">Go home</Link><Link className="btn btn-outline" href="/events">Explore programs</Link></div></div></section>; }

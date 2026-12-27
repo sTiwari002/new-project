@@ -1,0 +1,118 @@
+.site-qr-strip {
+    padding: 42px 0;
+    background: #f2e7d5;
+    border-top: 1px solid #e6d6bd;
+    border-bottom: 1px solid #e6d6bd
+}
+
+.site-qr-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px
+}
+
+.site-qr-inner h2 {
+    font: 600 1.55rem 'Playfair Display';
+    margin: 7px 0
+}
+
+.site-qr-inner p {
+    margin: 0;
+    color: var(--muted);
+    font-size: .8rem
+}
+
+.site-qr-inner .qr-block {
+    display: flex;
+    align-items: center;
+    gap: 12px
+}
+
+.site-qr-inner .qr-canvas {
+    padding: 7px
+}
+
+.site-qr-inner .qr-download {
+    font-size: .68rem
+}
+
+.event-map-frame {
+    width: 100%;
+    height: 220px;
+    border: 0;
+    display: block
+}
+
+.not-found {
+    min-height: 520px;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 70px 24px;
+    background: linear-gradient(145deg, #f6eddf, #fffdf8)
+}
+
+.not-found>div {
+    max-width: 600px
+}
+
+.not-found h1 {
+    font: 500 clamp(2.2rem, 6vw, 4rem) 'Playfair Display';
+    margin: 12px 0
+}
+
+.not-found p {
+    color: var(--muted);
+    line-height: 1.7
+}
+
+.not-found>div>div {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 22px
+}
+
+.loading-state {
+    min-height: 420px;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    color: #9b643b
+}
+
+.loading-flower {
+    font-size: 3.5rem;
+    animation: slowspin 7s linear infinite
+}
+
+.loading-state p {
+    font-size: .78rem;
+    color: var(--muted)
+}
+
+@keyframes slowspin {
+    to {
+        transform: rotate(360deg)
+    }
+}
+
+@media(max-width:560px) {
+    .site-qr-inner {
+        align-items: flex-start
+    }
+
+    .site-qr-inner .qr-block {
+        flex-direction: column
+    }
+
+    .site-qr-inner .qr-canvas canvas {
+        width: 90px;
+        height: 90px
+    }
+
+    .site-qr-inner h2 {
+        font-size: 1.28rem
+    }
+}
