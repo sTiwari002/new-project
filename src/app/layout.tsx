@@ -5,6 +5,8 @@ import { getSettings } from "@/lib/data";
 import { site } from "@/lib/site";
 import "./globals.css";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
     metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://bhagwat.live"),
     title: { default: "श्रीमद्भागवत कथा | Bhagwat.live", template: "%s | Bhagwat.live" },

@@ -24,8 +24,8 @@ Without Supabase credentials the public site still renders its empty, clearly la
 
 | Variable | Purpose |
 | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase public anon/publishable key; RLS is mandatory |
+| `NEXT_PUBLIC_SUPABASE_URL` | Valid HTTP(S) Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` or `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase public key; RLS is mandatory |
 | `NEXT_PUBLIC_SITE_URL` | Canonical public URL used by site/event QR codes and metadata; set to the deployed origin |
 | `NEXT_PUBLIC_SITE_NAME` | Optional fallback brand name (database setting takes precedence) |
 | `NEXT_PUBLIC_UPI_ID` | Optional verified UPI fallback; leave blank until confirmed |
@@ -71,7 +71,7 @@ A live integration test requires a configured Supabase project and admin account
 ## Deploy
 
 1. Push the project to a private or public Git repository.
-2. Import it into Vercel (recommended for Next.js) or another host that supports Next.js 15.
+2. Import it into Vercel (recommended for Next.js) or another host that supports Next.js 16.
 3. Configure the same environment variables in the host's production settings. Set `NEXT_PUBLIC_SITE_URL` to the real HTTPS domain, e.g. `https://bhagwat.live`, then redeploy.
 4. Configure the production Supabase Auth URL allow-list and redirect URLs for your domain.
 5. Apply the SQL migration, create the initial admin user, and test RLS using an admin and a non-admin account.

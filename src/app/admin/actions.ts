@@ -8,7 +8,8 @@ async function adminClient() {
     const { data: { user } } = await client.auth.getUser();
     if (!user) throw new Error("Please sign in again.");
     const { data, error } = await client.rpc("is_admin");
-    if (error || data !== true) throw new Error("Administrator permission required.");
+    if (error) throw new Error(`Unable to verify administrator access: ${error.message}`);
+    if (data !== true) throw new Error("Administrator permission required.");
     return client;
 }
 function text(form: FormData, key: string) { return String(form.get(key) || "").trim(); }
@@ -31,16 +32,22 @@ export async function saveProgram(_: ActionState, form: FormData): Promise<Actio
         const uploaded = await uploadMedia(client, form.get("image"));
         const record = { title, slug, start_date: text(form, "start_date") || null, end_date: text(form, "end_date") || null, daily_timing: text(form, "daily_timing"), venue_name: text(form, "venue_name"), address: text(form, "address"), maps_url: text(form, "maps_url"), contact_info: text(form, "contact_info"), description: text(form, "description"), image_url: uploaded || text(form, "image_url"), status: text(form, "status") === "completed" ? "completed" : "upcoming" };
         const id = text(form, "id");
-        const result = id ? await client.from("programs").update(record).eq("id", id) : await client.from("programs").insert(record);
+        const result = id
+            ? await client.from("programs").update(record).eq("id", id).select("id").maybeSingle()
+            : await client.from("programs").insert(record).select("id").single();
         if (result.error) throw result.error;
+        if (!result.data) throw new Error("The program was not found or could not be saved.");
         revalidatePath("/"); revalidatePath("/events"); revalidatePath("/schedule");
         return { ok: true, message: "कार्यक्रम सफलतापूर्वक सहेजा गया।" };
     } catch (error) { return { ok: false, message: error instanceof Error ? error.message : "Unable to save program." }; }
 }
 export async function deleteProgram(form: FormData): Promise<void> {
     const client = await adminClient();
-    const { error } = await client.from("programs").delete().eq("id", text(form, "id"));
+    const id = text(form, "id");
+    if (!id) throw new Error("A program ID is required.");
+    const { data, error } = await client.from("programs").delete().eq("id", id).select("id");
     if (error) throw new Error(error.message);
+    if (!data.length) throw new Error("The program was not found or could not be deleted.");
     revalidatePath("/"); revalidatePath("/events"); revalidatePath("/schedule");
 }
 export async function saveGalleryImage(_: ActionState, form: FormData): Promise<ActionState> {
@@ -57,8 +64,11 @@ export async function saveGalleryImage(_: ActionState, form: FormData): Promise<
 }
 export async function deleteGalleryImage(form: FormData): Promise<void> {
     const client = await adminClient();
-    const { error } = await client.from("gallery").delete().eq("id", text(form, "id"));
+    const id = text(form, "id");
+    if (!id) throw new Error("A gallery image ID is required.");
+    const { data, error } = await client.from("gallery").delete().eq("id", id).select("id");
     if (error) throw new Error(error.message);
+    if (!data.length) throw new Error("The gallery image was not found or could not be deleted.");
     revalidatePath("/gallery");
 }
 export async function saveSettings(_: ActionState, form: FormData): Promise<ActionState> {

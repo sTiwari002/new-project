@@ -1,5 +1,5 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LogOut, Save, Trash2, Upload, Plus, CalendarDays, Image as ImageIcon, Settings2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/browser";
@@ -28,8 +28,20 @@ function SettingsForm({ settings }: { settings: Record<string, string> }) {
 
 export function AdminConsole({ programs, gallery, settings, email }: { programs: Program[]; gallery: GalleryImage[]; settings: Record<string, string>; email: string }) {
     const router = useRouter();
-    async function logout() { try { const client = createClient(); await client.auth.signOut(); } finally { router.replace("/admin/login"); router.refresh(); } }
-    return <div className="admin-shell"><header className="admin-bar"><div><span className="admin-logo">Bhagwat<span>.live</span></span><span className="admin-label">प्रबंधक कक्ष</span></div><div className="admin-user"><span>{email}</span><button className="btn btn-outline" onClick={logout}><LogOut size={15} /> प्रवेश बंद करें</button></div></header><div className="container admin-main"><div className="admin-welcome"><div><span className="eyebrow">वेबसाइट प्रबंधन कक्ष</span><h1>डैशबोर्ड</h1><p>यहाँ से कथा, फोटो एवं वेबसाइट विवरण अद्यतन करें।</p></div><a className="btn btn-outline" href="/" target="_blank">वेबसाइट देखें ↗</a></div><div className="admin-stats"><div><CalendarDays /><b>{programs.length}</b><span>कुल कार्यक्रम</span></div><div><ImageIcon /><b>{gallery.length}</b><span>गैलरी फोटो</span></div><div><Settings2 /><b>वेबसाइट</b><span>संपर्क एवं भुगतान</span></div></div>
+    const [logoutError, setLogoutError] = useState("");
+    async function logout() {
+        setLogoutError("");
+        try {
+            const client = createClient();
+            const { error } = await client.auth.signOut();
+            if (error) throw error;
+            router.replace("/admin/login");
+            router.refresh();
+        } catch (reason) {
+            setLogoutError(reason instanceof Error ? reason.message : "प्रवेश बंद नहीं हो सका।");
+        }
+    }
+    return <div className="admin-shell"><header className="admin-bar"><div><span className="admin-logo">Bhagwat<span>.live</span></span><span className="admin-label">प्रबंधक कक्ष</span></div><div className="admin-user"><span>{email}</span><button className="btn btn-outline" onClick={logout}><LogOut size={15} /> प्रवेश बंद करें</button>{logoutError && <p className="form-error" role="alert">{logoutError}</p>}</div></header><div className="container admin-main"><div className="admin-welcome"><div><span className="eyebrow">वेबसाइट प्रबंधन कक्ष</span><h1>डैशबोर्ड</h1><p>यहाँ से कथा, फोटो एवं वेबसाइट विवरण अद्यतन करें।</p></div><a className="btn btn-outline" href="/" target="_blank">वेबसाइट देखें ↗</a></div><div className="admin-stats"><div><CalendarDays /><b>{programs.length}</b><span>कुल कार्यक्रम</span></div><div><ImageIcon /><b>{gallery.length}</b><span>गैलरी फोटो</span></div><div><Settings2 /><b>वेबसाइट</b><span>संपर्क एवं भुगतान</span></div></div>
         <section className="admin-section card"><div className="admin-section-heading"><div><span className="eyebrow">कथा कार्यक्रम</span><h2>कार्यक्रम प्रबंधित करें</h2></div><button className="btn btn-primary" onClick={() => document.getElementById("new-program")?.scrollIntoView({ behavior: "smooth" })}><Plus size={16} /> नया कार्यक्रम जोड़ें</button></div><details className="admin-accordion" id="new-program"><summary><Plus size={16} /> नया कथा कार्यक्रम बनाएँ</summary><ProgramForm /></details>{programs.length ? <div className="admin-list">{programs.map((program) => <details className="admin-item" key={program.id}><summary><span><b>{program.title}</b><small>{program.start_date || "तिथि निर्धारित नहीं"} · {program.status === "completed" ? "समाप्त" : "आगामी"}</small></span><span className="tag">{program.status === "completed" ? "समाप्त" : "आगामी"}</span></summary><ProgramForm program={program} /><form action={deleteProgram} className="delete-row"><input type="hidden" name="id" value={program.id} /><button className="delete-button" onClick={(event) => { if (!window.confirm("यह कार्यक्रम हटाना है?")) event.preventDefault(); }}><Trash2 size={14} /> कार्यक्रम हटाएँ</button></form></details>)}</div> : <p className="admin-empty">अभी कोई कार्यक्रम नहीं है। नया कार्यक्रम जोड़ें।</p>}</section>
         <section className="admin-section card"><div className="admin-section-heading"><div><span className="eyebrow">फोटो गैलरी</span><h2>गैलरी प्रबंधित करें</h2></div></div><GalleryForm />{gallery.length > 0 && <div className="admin-gallery-list">{gallery.map((image) => <article key={image.id}><Image src={image.image_url} alt={image.title} width={48} height={44} unoptimized className="admin-gallery-thumb" /><span><b>{image.title}</b><small>{image.category}</small></span><form action={deleteGalleryImage}><input name="id" type="hidden" value={image.id} /><button className="delete-button" aria-label="फोटो हटाएँ"><Trash2 size={15} /></button></form></article>)}</div>}</section>
         <section className="admin-section card"><div className="admin-section-heading"><div><span className="eyebrow">भुगतान एवं सामान्य विवरण</span><h2>वेबसाइट सेटिंग्स</h2></div></div><SettingsForm settings={settings} /></section><p className="admin-footnote">प्रशासनिक जानकारी सुरक्षित पहुँच और Row Level Security से संरक्षित है।</p></div></div>;
